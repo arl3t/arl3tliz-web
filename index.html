@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arl3tLiz — EDR/XDR de endpoint, honesto y operable por IA</title>
+<meta name="description" content="arl3tLiz es un sensor de endpoint (EDR/XDR) que detecta, investiga y contiene sin root ni agente de kernel. Deception con canario, DFIR de solo lectura e higiene de credenciales. macOS, Linux y Windows.">
+<meta property="og:title" content="arl3tLiz — EDR/XDR de endpoint">
+<meta property="og:description" content="Detecta, investiga y contiene sin root ni kernel. Honesto por diseño: nunca afirma que el equipo está limpio.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#05060f; --bg2:#0a0e1c; --panel:#0c1326; --panel2:#0d1c36;
+    --border:#1b2742; --border-glow:rgba(20,233,200,.22);
+    --text:#d9e6fb; --dim:#8aa0c4; --faint:#5f78a3;
+    --cyan:#14E9C8; --cyan-txt:#49f0d6; --green:#7CFF4D; --green-txt:#8dff63; --amber:#FFB74D; --red:#FF4D6E;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,rgba(20,233,200,.08),transparent 60%),var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--cyan-txt);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  /* nav */
+  header.nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);background:rgba(5,6,15,.72);border-bottom:1px solid var(--border)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.3px}
+  .brand svg{width:22px;height:22px;color:var(--green)}
+  .brand b{color:var(--green-txt)}
+  .nav-links{display:flex;gap:22px;font-size:14px;color:var(--dim)}
+  .nav-links a{color:var(--dim)}
+  .nav-links a:hover{color:var(--text);text-decoration:none}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid var(--border);color:var(--text);background:transparent;cursor:pointer}
+  .btn.primary{background:linear-gradient(180deg,var(--green),#56d12c);color:#07120a;border-color:transparent}
+  .btn:hover{border-color:var(--cyan)}
+  /* hero */
+  .hero{padding:84px 0 56px;text-align:center}
+  .kick{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-txt);border:1px solid var(--border-glow);border-radius:999px;padding:6px 14px;margin-bottom:22px}
+  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 18px;font-weight:850;letter-spacing:-.5px}
+  .hero h1 .g{color:var(--green-txt)}
+  .hero p.lead{font-size:clamp(17px,2.4vw,21px);color:var(--dim);max-width:720px;margin:0 auto 30px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .mono{font-family:var(--mono)}
+  /* sections */
+  section{padding:56px 0;border-top:1px solid var(--border)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-txt);margin:0 0 10px}
+  h2.sec{font-size:clamp(26px,4vw,38px);margin:0 0 14px;font-weight:820;letter-spacing:-.3px}
+  .sub{color:var(--dim);max-width:720px;margin:0 0 30px}
+  /* feature grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px rgba(20,233,200,.05),0 10px 30px -18px #000}
+  .card .ico{width:30px;height:30px;color:var(--cyan-txt)}
+  .card h3{margin:4px 0 2px;font-size:17px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green-txt);border:1px solid color-mix(in srgb,var(--green) 40%,var(--border));border-radius:999px;padding:3px 9px}
+  /* honesty highlight */
+  .honesty{background:linear-gradient(180deg,rgba(20,233,200,.05),transparent);border:1px solid var(--border-glow);border-radius:18px;padding:34px}
+  .honesty blockquote{margin:0;font-size:clamp(19px,3vw,26px);line-height:1.4;font-weight:600}
+  .honesty blockquote .g{color:var(--green-txt)}
+  .honesty .src{margin-top:14px;color:var(--dim);font-family:var(--mono);font-size:13px}
+  /* flow */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}
+  @media(max-width:700px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg);margin:0 auto}}
+  .flow .node{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center}
+  .flow .node b{display:block;font-size:18px;margin-bottom:4px}
+  .flow .node span{color:var(--dim);font-size:14px}
+  .flow .arrow{color:var(--cyan);font-size:28px;text-align:center}
+  /* platforms */
+  .plats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .plat{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:12px 18px;font-weight:700}
+  .plat svg{width:22px;height:22px;color:var(--dim)}
+  .list{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+  @media(max-width:560px){.list{grid-template-columns:1fr}}
+  .list li{color:var(--dim);font-size:15px;position:relative;padding-left:24px}
+  .list li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:var(--green)}
+  /* footer */
+  footer{border-top:1px solid var(--border);padding:40px 0;color:var(--dim);font-size:14px}
+  .foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4Z"/></svg>
+      arl3t<b>Liz</b>
+    </div>
+    <nav class="nav-links">
+      <a href="#que-es">Qué es</a>
+      <a href="#capacidades">Capacidades</a>
+      <a href="#honestidad">Honestidad</a>
+      <a href="#xdr">XDR</a>
+      <a href="https://github.com/arl3t/arl3tliz">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="border-top:0">
+    <div class="wrap">
+      <span class="kick">EDR / XDR de endpoint · operable por IA</span>
+      <h1>Detecta, investiga y contiene<br>— <span class="g">sin root ni kernel</span>.</h1>
+      <p class="lead">arl3tLiz es un sensor de seguridad de endpoint que vigila el equipo desde el espacio de usuario, con <b>deception</b>, <b>DFIR de solo lectura</b> e <b>higiene de credenciales</b>. Honesto por diseño: nunca afirma que el equipo está limpio.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/arl3t/arl3tliz">Ver en GitHub</a>
+        <a class="btn" href="#capacidades">Capacidades</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="que-es">
+    <div class="wrap">
+      <p class="eyebrow">Qué es</p>
+      <h2 class="sec">Un sensor, no un agente invasivo</h2>
+      <p class="sub">arl3tLiz corre como un proceso de usuario normal: <b>no instala una extensión de kernel</b> ni pide privilegios amplios. Observa con medios de espacio de usuario (procesos, red, atime de archivos, el log del sistema en solo lectura) y actúa cuando lo decide el operador. Es endpoint-defense + sensor de un XDR.</p>
+      <div class="grid">
+        <div class="card"><span class="pill">Privilegio mínimo</span><h3>Sin root ni driver</h3><p>El agente no es root; el único proceso privilegiado es un helper de red acotado. Menos superficie, sobrevive a los updates del SO, despliegue en flota sin firmar drivers.</p></div>
+        <div class="card"><span class="pill">Local primero</span><h3>Tus datos quedan en el equipo</h3><p>Todo se procesa y guarda localmente. Solo viaja a tu SOC (LegacyHunt) si tu organización lo vincula, y cifrado. Sin telemetría al proveedor.</p></div>
+        <div class="card"><span class="pill">MCP</span><h3>Operable por IA</h3><p>Expone sus capacidades por Model Context Protocol: un agente de IA puede cazar, investigar y proponer respuesta, con el humano en el lazo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="capacidades">
+    <div class="wrap">
+      <p class="eyebrow">Capacidades</p>
+      <h2 class="sec">Cinco frentes en un solo sensor</h2>
+      <div class="grid">
+        <div class="card">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <h3>Detección</h3><p>Caza permanente con 9 familias (exfiltración, ransomware, intrusión, phishing…), reglas YARA y anomalías por línea base estadística.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4Z"/></svg>
+          <h3>Contención</h3><p>Respuesta sobre proceso y red tras cinco barreras (dry-run por defecto, lista de protegidos, anti-reciclaje de PID, escalada gradual, registro inmutable). La decide el operador.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H5a2 2 0 0 0-2 2v7h18v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V5a3 3 0 0 1 6 0v6"/></svg>
+          <h3>DFIR</h3><p>~40 colectores de solo lectura, estilo Velociraptor: triaje forense en vivo sin alterar el equipo. En tablero kanban.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
+          <h3>Deception · Canario</h3><p>Archivos cebo que no tienen uso legítimo: tocarlos es intrusión, con falsos positivos ≈ 0. Compensa los puntos ciegos de la observación pasiva.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <h3>Higiene de credenciales</h3><p>Descubre cualquier gestor (navegador, KeePassXC, Bitwarden, 1Password, LastPass…) y reporta débiles/repetidas/filtradas — leyendo metadatos, <b>nunca</b> una contraseña.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+          <h3>Multiplataforma</h3><p>macOS, Linux y Windows, con la misma interfaz. Pensado para despliegue masivo de flota.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="honestidad">
+    <div class="wrap">
+      <p class="eyebrow">Honestidad por diseño</p>
+      <div class="honesty">
+        <blockquote>arl3tLiz observa sin root ni agente de kernel. <span class="g">Sin hallazgos = no vi nada con estos ojos</span>, nunca el equipo está limpio. Una pasada abre caso solo si encuentra algo.</blockquote>
+        <div class="src">— El sensor jamás muestra "estás seguro". El dial mide un <b>recuento</b>, no un veredicto. Ausencia de evidencia no es evidencia de ausencia.</div>
+      </div>
+      <p class="sub" style="margin-top:22px">Es lo opuesto al teatro de seguridad: un board vacío significa "nada visible ahora", no "protegido". Por eso arl3tLiz alimenta un XDR que correlaciona muchas fuentes — ninguna capa, sola, afirma que el equipo está limpio.</p>
+    </div>
+  </section>
+
+  <section id="xdr">
+    <div class="wrap">
+      <p class="eyebrow">Encaja en tu SOC</p>
+      <h2 class="sec">arl3tLiz + LegacyHunt = XDR</h2>
+      <p class="sub">Solo, arl3tLiz es un EDR de endpoint. Conectado a <b>LegacyHunt</b> es el sensor de un XDR multi-fuente, bajo un contrato <b>pull-only</b>: "LegacyHunt pide; arl3tLiz decide". El host conserva la última palabra y registra toda orden.</p>
+      <div class="flow">
+        <div class="node"><b>arl3tLiz</b><span>sensor de endpoint · detecta, investiga, contiene</span></div>
+        <div class="arrow">⇄</div>
+        <div class="node"><b>LegacyHunt</b><span>SOC/XDR · correlaciona, prioriza, gobierna</span></div>
+      </div>
+      <ul class="list">
+        <li>Inventario y casos reportados como metadatos.</li>
+        <li>Órdenes del SOC por canal firmado (suspend / block_ip).</li>
+        <li>Sin "aislar host": ausente a propósito.</li>
+        <li>Cifrado en tránsito (TLS); datos en la infraestructura del cliente.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="plataformas">
+    <div class="wrap center">
+      <p class="eyebrow">Disponible para</p>
+      <h2 class="sec">macOS · Linux · Windows</h2>
+      <div class="plats">
+        <div class="plat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1c-1 .1-2.2.7-2.9 1.6-.6.8-1.1 1.9-.9 3 1.1.1 2.3-.6 3-1.4.6-.8 1-1.9.8-3.2ZM19 17.4c-.5 1.2-1.1 2.3-2 3.3-.8.9-1.7 1.3-2.7 1.3-.9 0-1.5-.3-2.4-.3s-1.6.3-2.4.3c-1 0-2-.5-2.8-1.4-1.9-2.1-3.4-6-2.4-9 .6-1.7 2-2.8 3.6-2.8 1 0 1.9.5 2.6.5s1.8-.6 3-.5c.5 0 2 .2 3 1.5-2.6 1.6-2.2 5.1.3 6.3Z"/></svg>macOS</div>
+        <div class="plat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-1.5 0-2.4 1.3-2.4 3 0 .9.2 1.6.2 2.4-.6.7-1.5 1.8-2 3.1-.6 1.5-1.4 3.1-1.8 3.7-.6.9-1.3 1.3-1.3 2.1 0 .6.4 1 1.1 1.2.3.6.1 1.4.8 1.8.6.3 1.6.1 2.3.4.6.3 1.3.9 2.8.9s2.2-.6 2.8-.9c.7-.3 1.7-.1 2.3-.4.7-.4.5-1.2.8-1.8.7-.2 1.1-.6 1.1-1.2 0-.8-.7-1.2-1.3-2.1-.4-.6-1.2-2.2-1.8-3.7-.5-1.3-1.4-2.4-2-3.1 0-.8.2-1.5.2-2.4 0-1.7-.9-3-2.4-3Z"/></svg>Linux</div>
+        <div class="plat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3Zm0 13 7.5 1.1v-7H3Zm8.5 1.2L21 21v-9.5h-9.5Zm0-15.4v7.2H21V3Z"/></svg>Windows</div>
+      </div>
+      <p class="sub" style="margin:24px auto 0;text-align:center">Instalación silenciosa para flota y autorización de acciones privilegiadas desde la propia interfaz. Pensado para 500+ endpoints.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4Z"/></svg>arl3t<b>Liz</b></div>
+    <div>Un sensor de <strong>Legacy Roots</strong> · <a href="https://github.com/arl3t/arl3tliz">GitHub</a></div>
+  </div>
+  <div class="wrap center" style="margin-top:14px;color:#5f78a3;font-size:12.5px">arl3tLiz no afirma que tu equipo esté limpio. Mide lo que ve, y dice lo que no alcanza a ver.</div>
+</footer>
+
+</body>
+</html>
